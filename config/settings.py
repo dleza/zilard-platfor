@@ -65,6 +65,7 @@ INSTALLED_APPS = [
     "dashboards.apps.DashboardsConfig",
     "reports.apps.ReportsConfig",
     "feedback.apps.FeedbackConfig",
+    "unionsurvey.apps.UnionSurveyConfig",
 ]
 
 MIDDLEWARE = [

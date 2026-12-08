@@ -24,6 +24,7 @@ urlpatterns = [
     path("app/workers/", include("workers.urls")),
     path("app/reports/", include("reports.urls")),
     path("app/feedback/", include("feedback.urls")),
+    path("app/union-statistics/", include("unionsurvey.urls")),
     path("api/mobile/", include("mobile_api.urls")),
     path("api/", include(router.urls)),
     path("api-auth/", include("rest_framework.urls")),

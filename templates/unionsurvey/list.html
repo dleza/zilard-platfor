@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Union statistics | {{ app_name }}{% endblock %}
+{% block content %}
+<div class="grid gap-5">
+  <section class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <h1 class="text-3xl font-semibold text-slate-950">Union statistics</h1>
+      <p class="mt-1 text-sm text-slate-600">{{ page_obj.paginator.count }} union returns (global statistics collected per union)</p>
+    </div>
+    <div class="flex gap-2">
+      <a class="btn-secondary" href="{% url 'unionsurvey:summary' %}">National summary</a>
+      {% if user.can_edit_records %}<a class="btn-primary" href="{% url 'unionsurvey:create' %}">Add union return</a>{% endif %}
+    </div>
+  </section>
+  <section class="panel">
+    <form method="get" class="flex flex-col gap-3 sm:flex-row">
+      <label class="sr-only" for="survey-search">Search unions</label>
+      <input id="survey-search" class="form-input" type="search" name="q" value="{{ request.GET.q }}" placeholder="Search by union name">
+      <label class="sr-only" for="survey-round">Survey round</label>
+      <select id="survey-round" class="form-input bg-white sm:max-w-xs" name="round">
+        <option value="">All rounds</option>
+        {% for r in rounds %}<option value="{{ r }}" {% if r == selected_round %}selected{% endif %}>{{ r }}</option>{% endfor %}
+      </select>
+      <button class="btn-primary" type="submit">Filter</button>
+    </form>
+  </section>
+  <section class="panel overflow-hidden p-0">
+    <div class="overflow-x-auto">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Trade union</th><th scope="col">Round</th><th scope="col">Province</th>
+            <th scope="col">Members</th><th scope="col">PWDs</th><th scope="col">PWD %</th><th scope="col">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in surveys %}
+          <tr>
+            <td>{{ s.trade_union.name }}{% if s.trade_union.full_name %}<span class="block text-xs text-slate-600">{{ s.trade_union.full_name }}</span>{% endif %}</td>
+            <td>{{ s.round_label }}</td>
+            <td>{{ s.get_province_display|default:"-" }}</td>
+            <td>{{ s.total_members|default_if_none:"-" }}</td>
+            <td>{{ s.pwd_members|default_if_none:"-" }}</td>
+            <td>{% if s.pwd_percentage is not None %}{{ s.pwd_percentage }}%{% else %}-{% endif %}</td>
+            <td><a class="text-emerald-800 underline" href="{% url 'unionsurvey:detail' s.pk %}">View</a>
+              {% if user.can_edit_records %} &middot; <a class="text-emerald-800 underline" href="{% url 'unionsurvey:edit' s.pk %}">Edit</a>{% endif %}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="7" class="py-10 text-center text-slate-600">No union returns yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

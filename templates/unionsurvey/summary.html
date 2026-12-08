@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Union statistics summary | {{ app_name }}{% endblock %}
+{% block content %}
+<div class="grid gap-5">
+  <section class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <h1 class="text-3xl font-semibold text-slate-950">National union summary</h1>
+      <p class="mt-1 text-sm text-slate-600">Totals across {{ totals.unions }} union return{{ totals.unions|pluralize }}{% if selected_round %} for {{ selected_round }}{% endif %}.</p>
+    </div>
+    <div class="flex gap-2">
+      <a class="btn-secondary" href="{% url 'unionsurvey:list' %}">All returns</a>
+      <a class="btn-primary" href="?round={{ selected_round|urlencode }}&export=csv">Export CSV</a>
+    </div>
+  </section>
+  <section class="panel">
+    <form method="get" class="flex gap-3">
+      <label class="sr-only" for="sum-round">Survey round</label>
+      <select id="sum-round" class="form-input bg-white sm:max-w-xs" name="round">
+        {% for r in rounds %}<option value="{{ r }}" {% if r == selected_round %}selected{% endif %}>{{ r }}</option>{% endfor %}
+      </select>
+      <button class="btn-primary" type="submit">Show</button>
+    </form>
+  </section>
+  <section class="panel">
+    <h2 class="text-lg font-semibold text-slate-950">Membership</h2>
+    <table class="data-table mt-2"><tbody>
+      <tr><th scope="row">Total members</th><td>{{ totals.total_members }}</td></tr>
+      <tr><th scope="row">Male / Female (as reported)</th><td>{{ totals.male_members }} / {{ totals.female_members }}</td></tr>
+      <tr><th scope="row">Persons with disabilities</th><td>{{ totals.pwd_members }}{% if totals.pwd_percentage is not None %} ({{ totals.pwd_percentage }}% of members){% endif %}</td></tr>
+      <tr><th scope="row">Male PWDs / Female PWDs</th><td>{{ totals.male_pwd_members }} / {{ totals.female_pwd_members }}</td></tr>
+      <tr><th scope="row">Youth members / Youth with disabilities</th><td>{{ totals.youth_members }} / {{ totals.youth_pwd_members }}</td></tr>
+      <tr><th scope="row">PWDs in leadership (all levels)</th><td>{{ totals.leaders_total }}</td></tr>
+    </tbody></table>
+    <p class="mt-2 text-xs text-slate-600">Blank answers are counted as zero in these totals, so please check the individual returns that show warnings.</p>
+  </section>
+  <section class="panel overflow-hidden p-0">
+    <table class="data-table">
+      <thead><tr><th scope="col">Practice</th><th scope="col">Yes</th><th scope="col">No</th><th scope="col">Not answered</th></tr></thead>
+      <tbody>
+        {% for p in practices %}<tr><td>{{ p.label }}</td><td>{{ p.yes }}</td><td>{{ p.no }}</td><td>{{ p.blank }}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </section>
+  <section class="panel overflow-hidden p-0">
+    <table class="data-table">
+      <thead><tr><th scope="col">Union</th><th scope="col">Members</th><th scope="col">PWDs</th><th scope="col">PWD %</th><th scope="col">PWD leaders</th></tr></thead>
+      <tbody>
+        {% for s in surveys %}<tr><td><a class="text-emerald-800 underline" href="{% url 'unionsurvey:detail' s.pk %}">{{ s.trade_union.name }}</a></td><td>{{ s.total_members|default_if_none:"-" }}</td><td>{{ s.pwd_members|default_if_none:"-" }}</td><td>{% if s.pwd_percentage is not None %}{{ s.pwd_percentage }}%{% else %}-{% endif %}</td><td>{{ s.leaders_total|default_if_none:"-" }}</td></tr>
+        {% empty %}<tr><td colspan="5" class="py-8 text-center text-slate-600">No returns.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+{% endblock %}

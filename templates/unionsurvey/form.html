@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load form_tags %}
+{% block title %}{% if survey %}Edit union return{% else %}New union return{% endif %} | {{ app_name }}{% endblock %}
+{% block content %}
+<form method="post" class="grid gap-6" data-draft-form="unionsurvey-{{ survey.pk|default:'new' }}">
+  {% csrf_token %}
+  <section class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <h1 class="text-3xl font-semibold text-slate-950">{% if survey %}Edit union return{% else %}New union return{% endif %}</h1>
+      <p class="mt-1 text-sm text-slate-600">Union-level statistics from the baseline questionnaire. Leave a box empty if the union did not answer.</p>
+    </div>
+    <div class="flex gap-2">
+      <a class="btn-secondary" href="{% url 'unionsurvey:list' %}">Cancel</a>
+      <button class="btn-primary" type="submit">Save return</button>
+    </div>
+  </section>
+  {% if form.non_field_errors %}<div class="panel text-sm font-medium text-red-700">{{ form.non_field_errors }}</div>{% endif %}
+  {% for title, fields in form.sections %}
+  <section class="panel">
+    <h2 class="text-lg font-semibold text-slate-950">{{ title }}</h2>
+    <div class="form-grid mt-3">
+      {% for field in fields %}{% render_field field %}{% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+  <div class="flex justify-end gap-2">
+    <span class="mr-3 self-center text-sm text-slate-600" data-draft-status aria-live="polite"></span>
+    <button class="btn-primary" type="submit">Save return</button>
+  </div>
+</form>
+{% endblock %}

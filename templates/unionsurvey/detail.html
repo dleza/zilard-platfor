@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}{{ survey.trade_union.name }} | Union statistics | {{ app_name }}{% endblock %}
+{% block content %}
+<div class="grid gap-5">
+  <section class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <h1 class="text-3xl font-semibold text-slate-950">{{ survey.trade_union.full_name|default:survey.trade_union.name }}</h1>
+      <p class="mt-1 text-sm text-slate-600">{{ survey.round_label }} &middot; {{ survey.get_province_display|default:"Province not stated" }}{% if survey.interview_date %} &middot; interviewed {{ survey.interview_date }}{% endif %}</p>
+    </div>
+    <div class="flex gap-2">
+      <a class="btn-secondary" href="{% url 'unionsurvey:list' %}">Back</a>
+      {% if user.can_edit_records %}<a class="btn-primary" href="{% url 'unionsurvey:edit' survey.pk %}">Edit</a>{% endif %}
+    </div>
+  </section>
+  {% if warnings %}
+  <section class="panel border-amber-300 bg-amber-50 text-sm text-amber-900" role="alert">
+    <p class="font-semibold">Please check these figures with the union:</p>
+    <ul class="mt-1 list-disc pl-5">{% for w in warnings %}<li>{{ w }}</li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+  <section class="panel">
+    <h2 class="text-lg font-semibold text-slate-950">Membership</h2>
+    <table class="data-table mt-2"><tbody>
+      <tr><th scope="row">Total members</th><td>{{ survey.total_members|default_if_none:"-" }}</td></tr>
+      <tr><th scope="row">Male / Female</th><td>{{ survey.male_members|default_if_none:"-" }} / {{ survey.female_members|default_if_none:"-" }}</td></tr>
+      <tr><th scope="row">Persons with disabilities</th><td>{{ survey.pwd_members|default_if_none:"-" }}{% if survey.pwd_percentage is not None %} ({{ survey.pwd_percentage }}%){% endif %}</td></tr>
+      <tr><th scope="row">Male PWDs / Female PWDs</th><td>{{ survey.male_pwd_members|default_if_none:"-" }} / {{ survey.female_pwd_members|default_if_none:"-" }}</td></tr>
+      <tr><th scope="row">Youth members (18-35)</th><td>{{ survey.youth_members|default_if_none:"-" }}{% if survey.male_youth_members is not None or survey.female_youth_members is not None %} (male {{ survey.male_youth_members|default_if_none:"-" }}, female {{ survey.female_youth_members|default_if_none:"-" }}){% endif %}</td></tr>
+      <tr><th scope="row">Youth with disabilities</th><td>{{ survey.youth_pwd_members|default_if_none:"-" }}</td></tr>
+      <tr><th scope="row">Records identifying members with disabilities</th><td>{{ survey.get_records_pwd_display|default:"-" }}{% if survey.pwd_records_collection %}<span class="block text-xs text-slate-600">{{ survey.pwd_records_collection }}</span>{% endif %}</td></tr>
+      <tr><th scope="row">Disaggregated database / regularly updated</th><td>{{ survey.get_has_disaggregated_database_display|default:"-" }} / {{ survey.get_database_regularly_updated_display|default:"-" }}</td></tr>
+    </tbody></table>
+  </section>
+  <section class="panel">
+    <h2 class="text-lg font-semibold text-slate-950">Representation and leadership</h2>
+    <table class="data-table mt-2"><tbody>
+      <tr><th scope="row">PWDs on National Executive</th><td>{{ survey.leaders_national_executive|default_if_none:"-" }}</td></tr>
+      <tr><th scope="row">PWDs in Provincial Leadership</th><td>{{ survey.leaders_provincial|default_if_none:"-" }}</td></tr>
+      <tr><th scope="row">PWDs in Branch Leadership</th><td>{{ survey.leaders_branch|default_if_none:"-" }}</td></tr>
+      <tr><th scope="row">PWD Shop Stewards</th><td>{{ survey.leaders_shop_stewards|default_if_none:"-" }}</td></tr>
+      <tr><th scope="row">PWDs on Committees</th><td>{{ survey.leaders_committees|default_if_none:"-" }}</td></tr>
+      <tr><th scope="row">Disability Committee / Focal Person</th><td>{{ survey.get_has_disability_committee_display|default:"-" }} / {{ survey.get_has_focal_person_display|default:"-" }}</td></tr>
+      <tr><th scope="row">Disability Policy / Action Plan</th><td>{{ survey.get_has_disability_policy_display|default:"-" }} / {{ survey.get_has_action_plan_display|default:"-" }}</td></tr>
+    </tbody></table>
+  </section>
+  <section class="panel">
+    <h2 class="text-lg font-semibold text-slate-950">Workplace inclusion and recommendations</h2>
+    <dl class="mt-2 grid gap-3 text-sm">
+      <div><dt class="font-semibold">Monitors workplace accessibility</dt><dd>{{ survey.get_monitors_accessibility_display|default:"-" }}</dd></div>
+      <div><dt class="font-semibold">Issues commonly reported</dt><dd>{{ survey.issues_reported|default:"-"|linebreaksbr }}</dd></div>
+      <div><dt class="font-semibold">How issues are addressed</dt><dd>{{ survey.issues_addressed|default:"-"|linebreaksbr }}</dd></div>
+      <div><dt class="font-semibold">Main barriers</dt><dd>{{ survey.main_barriers|default:"-"|linebreaksbr }}</dd></div>
+      <div><dt class="font-semibold">Support required</dt><dd>{{ survey.support_required|default:"-"|linebreaksbr }}</dd></div>
+      <div><dt class="font-semibold">Recommendations</dt><dd>{{ survey.recommendations|default:"-"|linebreaksbr }}</dd></div>
+      <div><dt class="font-semibold">Additional notes</dt><dd>{{ survey.additional_notes|default:"-"|linebreaksbr }}</dd></div>
+    </dl>
+  </section>
+</div>
+{% endblock %}
